@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f6;--surface:#fff;--ink:#14213d;--muted:#4b587a;--denim:#2b4a7c;--chalk:#e9b949;--line:#c9d1e2;
+/* Dark mode is the default; the navigation switcher can change to light mode. */
+:root{color-scheme:dark;--bg:#0f1626;--surface:#17203a;--ink:#e6ebf5;--muted:#a3afc9;--denim:#8fb0e8;--chalk:#f0c45a;--line:#2b3757;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1626;--surface:#17203a;--ink:#e6ebf5;--muted:#a3afc9;--denim:#8fb0e8;--chalk:#f0c45a;--line:#2b3757}}
-:root[data-theme="dark"]{--bg:#0f1626;--surface:#17203a;--ink:#e6ebf5;--muted:#a3afc9;--denim:#8fb0e8;--chalk:#f0c45a;--line:#2b3757}
+:root[data-theme="light"]{color-scheme:light;--bg:#eef1f6;--surface:#fff;--ink:#14213d;--muted:#4b587a;--denim:#2b4a7c;--chalk:#e9b949;--line:#c9d1e2}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 "IBM Plex Sans",system-ui,sans-serif}
 h1,h2,h3{font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;line-height:1.1;margin:0}
@@ -53,6 +53,10 @@ small{color:var(--muted)}
 .nav-links{display:flex;align-items:center;justify-content:flex-end;gap:clamp(12px,2.2vw,25px);flex-wrap:wrap}
 .nav-links a{color:var(--muted);font-size:.91rem;font-weight:500;text-decoration:none;white-space:nowrap}
 .nav-links a:hover,.nav-links a:focus-visible{color:var(--denim)}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:500 .88rem "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.theme-toggle:hover{border-color:var(--denim);transform:translateY(-1px)}
+.theme-toggle:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
+.theme-icon{font-size:1rem;line-height:1}
 header.hero{padding:64px 0 56px}
 .hero .wrap{max-width:1100px}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,1fr);align-items:start;gap:40px}
@@ -63,6 +67,7 @@ header.hero{padding:64px 0 56px}
  .nav-inner{padding:12px 18px;align-items:flex-start;flex-direction:column;gap:8px}
  .nav-links{justify-content:flex-start;gap:8px 17px}
  .nav-links a{font-size:.88rem}
+ .theme-toggle{padding:7px 10px;font-size:.84rem}
  header.hero{padding:38px 0 42px}
  .hero-grid{grid-template-columns:1fr;gap:30px}
  .hero-photo{justify-self:start;max-width:min(100%,390px);width:100%;aspect-ratio:1/1}
@@ -81,6 +86,10 @@ header.hero{padding:64px 0 56px}
       <a href="#expertise">Expertise</a>
       <a href="#education">Education</a>
       <a href="#contact">Contact</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
+        <span class="theme-icon" aria-hidden="true">☀</span>
+        <span class="theme-label">Light mode</span>
+      </button>
     </div>
   </div>
 </nav>
@@ -148,5 +157,41 @@ header.hero{padding:64px 0 56px}
 </div>
 <small>© Kazi Mustafijur Rahman</small>
 </div></footer>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  if (!toggle) return;
+
+  const icon = toggle.querySelector('.theme-icon');
+  const label = toggle.querySelector('.theme-label');
+
+  function applyTheme(theme, save = true) {
+    const isLight = theme === 'light';
+    root.dataset.theme = isLight ? 'light' : 'dark';
+    toggle.setAttribute('aria-pressed', String(isLight));
+    toggle.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+    icon.textContent = isLight ? '☾' : '☀';
+    label.textContent = isLight ? 'Dark mode' : 'Light mode';
+    if (save) {
+      try { localStorage.setItem('mustafijur-portfolio-theme', isLight ? 'light' : 'dark'); }
+      catch (error) { /* Theme switching still works if storage is unavailable. */ }
+    }
+  }
+
+  let savedTheme = 'dark';
+  try {
+    const stored = localStorage.getItem('mustafijur-portfolio-theme');
+    if (stored === 'light' || stored === 'dark') savedTheme = stored;
+  } catch (error) { /* Use dark mode when storage is unavailable. */ }
+  applyTheme(savedTheme, false);
+
+  toggle.addEventListener('click', () => {
+    applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+})();
+</script>
+
 </body>
 </html>
